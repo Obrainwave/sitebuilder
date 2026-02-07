@@ -59,6 +59,34 @@
                                         <p class="mt-2 text-sm text-gray-500">Leave empty to keep current image</p>
                                     @endif
                                     
+                                    
+                                @elseif($field['type'] === 'media')
+                                    @php
+                                        $currentValue = $sectionValues[$field['key']] ?? $field['default'] ?? null;
+                                        $isDefaultMedia = $currentValue && !str_starts_with($currentValue, 'websites/') && !str_starts_with($currentValue, 'storage/');
+                                        $isVideo = $currentValue && (str_ends_with($currentValue, '.mp4') || str_ends_with($currentValue, '.webm') || str_ends_with($currentValue, '.ogg'));
+                                    @endphp
+                                    
+                                    @if($currentValue)
+                                        <div class="mb-3">
+                                            @if($isVideo)
+                                                <video src="{{ $isDefaultMedia ? asset($currentValue) : asset('storage/' . $currentValue) }}" controls class="h-48 w-auto rounded-lg border border-gray-200"></video>
+                                            @else
+                                                <img src="{{ $isDefaultMedia ? asset($currentValue) : asset('storage/' . $currentValue) }}" alt="{{ $field['label'] }}" class="h-48 w-auto object-contain rounded-lg border border-gray-200">
+                                            @endif
+                                        </div>
+                                    @endif
+                                    
+                                    <input type="file" 
+                                           name="sections[{{ $field['key'] }}]" 
+                                           id="sections_{{ $field['key'] }}" 
+                                           accept="image/*,video/*" 
+                                           class="block w-full text-base text-gray-500 file:mr-4 file:py-3 file:px-6 file:rounded-lg file:border-0 file:text-base file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                    @if($currentValue)
+                                        <input type="hidden" name="sections_current[{{ $field['key'] }}]" value="{{ $currentValue }}">
+                                        <p class="mt-2 text-sm text-gray-500">Leave empty to keep current media</p>
+                                    @endif
+
                                 @elseif($field['type'] === 'color')
                                     <div class="flex items-center space-x-3">
                                         <input type="color" 

@@ -155,6 +155,50 @@ class PageContentController extends Controller
                             $sectionData[$key] = $pageContent->sections[$key] ?? ($field['default'] ?? null);
                         }
                     }
+
+                } elseif ($field['type'] === 'media') {
+                    if ($request->hasFile("sections.{$key}")) {
+                        $file = $request->file("sections.{$key}");
+                        
+                        // Security scan
+                        $scanResult = $fileSecurity->scanFile($file, 'media');
+                        if ($scanResult['safe']) {
+                            // Delete old file if exists
+                            $oldValue = $pageContent->sections[$key] ?? null;
+                            if ($oldValue && str_starts_with($oldValue, 'websites/')) {
+                                Storage::disk('public')->delete($oldValue);
+                            }
+                            
+                            $mimeType = $file->getMimeType();
+                            if (str_starts_with($mimeType, 'video/')) {
+                                // Store video directly without optimization
+                                $path = $file->store('websites/sections', 'public');
+                                if ($path) {
+                                    $sectionData[$key] = $path;
+                                }
+                            } else {
+                                // Optimize and store image
+                                $optimizedPath = $imageOptimizer->optimizeAndStore($file, 'websites/sections', 'public', [
+                                    'maxWidth' => 1920,
+                                    'maxHeight' => 1080,
+                                    'quality' => 85,
+                                ]);
+                                
+                                if ($optimizedPath) {
+                                    $sectionData[$key] = $optimizedPath;
+                                    $imageOptimizer->createThumbnail($optimizedPath, 'public', 300, 300);
+                                }
+                            }
+                        }
+                    } else {
+                        // Keep existing value or use default
+                        $currentValue = $request->input("sections_current.{$key}");
+                        if ($currentValue) {
+                            $sectionData[$key] = $currentValue;
+                        } else {
+                            $sectionData[$key] = $pageContent->sections[$key] ?? ($field['default'] ?? null);
+                        }
+                    }
                 } elseif ($request->has("sections.{$key}")) {
                     // Handle text, textarea, color fields
                     $value = $request->input("sections.{$key}");

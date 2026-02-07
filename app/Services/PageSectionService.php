@@ -58,10 +58,10 @@ class PageSectionService
                     ],
                     [
                         'key' => 'hero_image',
-                        'label' => 'Hero Image',
-                        'type' => 'image',
+                        'label' => 'Hero Media',
+                        'type' => 'media',
                         'default' => 'bank/chime-hero-image.webp',
-                        'description' => 'Main hero image (phone and card)',
+                        'description' => 'Main hero image or video (phone and card)',
                     ],
                 ],
             ],

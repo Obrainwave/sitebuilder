@@ -31,6 +31,15 @@ class FileSecurityService
     ];
 
     /**
+     * Allowed MIME types for videos
+     */
+    protected array $allowedVideoMimes = [
+        'video/mp4',
+        'video/webm',
+        'video/ogg',
+    ];
+
+    /**
      * Dangerous file extensions
      */
     protected array $dangerousExtensions = [
@@ -65,6 +74,21 @@ class FileSecurityService
                     'safe' => false,
                     'message' => 'Invalid image file type. Allowed: JPEG, PNG, GIF, WebP, SVG.',
                 ];
+
+            }
+        } elseif ($type === 'video') {
+            if (!in_array($mimeType, $this->allowedVideoMimes)) {
+                return [
+                    'safe' => false,
+                    'message' => 'Invalid video file type. Allowed: MP4, WebM, OGG.',
+                ];
+            }
+        } elseif ($type === 'media') {
+             if (!in_array($mimeType, $this->allowedImageMimes) && !in_array($mimeType, $this->allowedVideoMimes)) {
+                return [
+                    'safe' => false,
+                    'message' => 'Invalid file type. Allowed: Images (JPEG, PNG, GIF, WebP, SVG) or Videos (MP4, WebM, OGG).',
+                ];
             }
         } elseif ($type === 'document') {
             if (!in_array($mimeType, $this->allowedDocumentMimes)) {
@@ -75,8 +99,14 @@ class FileSecurityService
             }
         }
 
-        // Check file size (max 10MB for general files, 5MB for images)
-        $maxSize = $type === 'image' ? 5120 : 10240; // KB
+        // Check file size (max 10MB for general files, 5MB for images, 50MB for videos)
+        if ($type === 'image') {
+            $maxSize = 5120; // 5MB
+        } elseif ($type === 'video' || ($type === 'media' && in_array($mimeType, $this->allowedVideoMimes))) {
+            $maxSize = 51200; // 50MB
+        } else {
+            $maxSize = 10240; // 10MB
+        }
         if ($file->getSize() > $maxSize * 1024) {
             return [
                 'safe' => false,

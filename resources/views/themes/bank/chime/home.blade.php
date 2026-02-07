@@ -164,7 +164,26 @@
     <!-- Main Hero Section -->
     <main class="relative overflow-hidden min-h-screen" style="background-color: {{ $heroBackgroundColor }};">
         <div class="grid grid-cols-1 lg:grid-cols-2 min-h-screen relative z-10">
-            <!-- Left Section: Content -->
+            <!-- Hero Image Section -->
+            <div class="relative flex items-center justify-center px-6 sm:px-8 lg:px-12 py-16 lg:py-24">
+                <div class="relative max-w-2xl w-full">
+                    <!-- Hero Image -->
+                    <div class="relative z-10">
+                        @php
+                            $isVideo = $heroImage && (str_ends_with($heroImage, '.mp4') || str_ends_with($heroImage, '.webm') || str_ends_with($heroImage, '.ogg'));
+                        @endphp
+                        @if($isVideo)
+                            <video src="{{ $heroImagePath }}" autoplay loop muted playsinline class="w-full h-auto max-h-[500px] rounded-2xl shadow-2xl object-cover scale-110"></video>
+                        @else
+                            <img src="{{ $heroImagePath }}" alt="{{ $website->name ?? 'Hero Image' }}"
+                                class="w-full h-auto rounded-2xl shadow-2xl object-contain scale-110">
+                        @endif
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Hero Content Section -->
             <div class="flex flex-col justify-center px-6 sm:px-8 lg:px-12 xl:px-16 py-8 lg:py-12">
                 <div class="max-w-xl mx-auto lg:mx-0">
                     <!-- Main Heading -->
@@ -197,18 +216,6 @@
                         {!! render_safe_html($disclaimerText) !!}
                         <a href="#" class="underline hover:no-underline">{!! render_safe_html($privacyLinkText) !!}</a>
                     </p> --}}
-                </div>
-            </div>
-
-            <!-- Right Section: Hero Image -->
-            <div class="relative flex items-center justify-center px-6 sm:px-8 lg:px-12 py-16 lg:py-24">
-                <div class="relative max-w-2xl w-full">
-                    <!-- Hero Image -->
-                    <div class="relative z-10">
-                        <img src="{{ $heroImagePath }}" alt="{{ $website->name ?? 'Hero Image' }}"
-                            class="w-full h-auto rounded-2xl shadow-2xl object-contain scale-110">
-                    </div>
-
                 </div>
             </div>
         </div>
