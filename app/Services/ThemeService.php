@@ -82,7 +82,7 @@ class ThemeService
      */
     public function getThemePages(Theme $theme): array
     {
-        $themePath = resource_path("views/themes/{$theme->category_slug}/{$theme->slug}");
+        $themePath = resource_path("views/themes/" . strtolower($theme->category_slug) . "/" . strtolower($theme->slug));
         $pages = [];
 
         if (is_dir($themePath)) {
