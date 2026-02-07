@@ -66,6 +66,15 @@ class ThemeService
                 ->first();
         }
 
+        \Log::info('Rendering Theme Page', [
+            'theme' => $theme->slug,
+            'pageSlug' => $pageSlug,
+            'themePageId' => $themePage ? $themePage->id : 'null',
+            'pageContentId' => $pageContent ? $pageContent->id : 'null',
+            'hasSections' => $pageContent ? isset($pageContent->sections) : 'no content',
+            'sectionCount' => $pageContent && isset($pageContent->sections) ? count($pageContent->sections) : 0,
+        ]);
+
         return view($viewPath, array_merge([
             'website' => $website,
             'theme' => $theme,
