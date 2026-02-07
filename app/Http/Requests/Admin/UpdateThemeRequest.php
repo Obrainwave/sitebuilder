@@ -38,6 +38,7 @@ class UpdateThemeRequest extends FormRequest
     {
         $this->merge([
             'slug' => Str::slug($this->name),
+            'category_slug' => Str::slug($this->category_slug),
         ]);
     }
 }
