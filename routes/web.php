@@ -7,7 +7,18 @@ use App\Http\Controllers\Admin\WebsiteController;
 use Illuminate\Support\Facades\Route;
 
 // Subdomain routes for websites (MUST be before other routes to catch subdomains)
-Route::domain('{subdomain}.sitebuilder.test')->group(function () {
+// Subdomain routes for websites (MUST be before other routes to catch subdomains)
+$domain = env('APP_DOMAIN');
+if (!$domain) {
+    $appUrl = config('app.url');
+    $domain = parse_url($appUrl, PHP_URL_HOST);
+    if (!$domain) {
+        // Handle cases where APP_URL doesn't have a scheme or is just a domain
+        $domain = parse_url($appUrl, PHP_URL_PATH) ?? $appUrl;
+    }
+}
+
+Route::domain('{subdomain}.' . $domain)->group(function () {
     Route::post('/maintenance/password', [\App\Http\Controllers\Website\PublicWebsiteController::class, 'submitPassword'])->name('website.maintenance.password');
     
     // Registration form routes
