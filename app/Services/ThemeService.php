@@ -14,7 +14,7 @@ class ThemeService
      */
     public function getThemeViewPath(Theme $theme, string $pageSlug): string
     {
-        return "themes.{$theme->category_slug}.{$theme->slug}.{$pageSlug}";
+        return "themes." . strtolower($theme->category_slug) . "." . strtolower($theme->slug) . ".{$pageSlug}";
     }
 
     /**
