@@ -64,7 +64,11 @@ class WebsiteController extends Controller
         // Send notification to website owner
         $website->load('user');
         if ($website->user) {
+            try{
             $website->user->notify(new WebsiteCreated($website));
+            }catch(Exception $e){
+                \Log::error($e);
+            }
         }
 
         return redirect()->route('admin.websites.index')
