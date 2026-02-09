@@ -8,12 +8,19 @@ use App\Models\FormSubmission;
 use App\Models\Website;
 use App\Notifications\FormSubmissionReceived;
 use App\Services\FileSecurityService;
+use App\Services\BrevoEmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
 class FormSubmissionController extends Controller
 {
+    protected $brevoEmailService;
+
+    public function __construct(BrevoEmailService $brevoEmailService)
+    {
+        $this->brevoEmailService = $brevoEmailService;
+    }
     /**
      * Handle form submission from public-facing website.
      */
@@ -133,14 +140,16 @@ class FormSubmissionController extends Controller
         // Send email notification if enabled
         if ($form->send_email_notification && $form->notification_email) {
             try {
-                Mail::send('emails.form-submission', [
-                    'form' => $form,
-                    'submission' => $submissionData,
-                    'website' => $website,
-                ], function ($message) use ($form, $website) {
-                    $message->to($form->notification_email)
-                        ->subject('New Form Submission: ' . $form->name . ' - ' . $website->name);
-                });
+                $this->brevoEmailService->send(
+                    $form->notification_email,
+                    'New Form Submission: ' . $form->name . ' - ' . $website->name,
+                    'emails.form-submission',
+                    [
+                        'form' => $form,
+                        'submission' => $submissionData,
+                        'website' => $website,
+                    ]
+                );
             } catch (\Exception $e) {
                 // Log error but don't fail the submission
                 \Log::error('Failed to send form submission email: ' . $e->getMessage());

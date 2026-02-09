@@ -26,6 +26,157 @@ class PageSectionService
         return $this->getDefaultSections();
     }
     
+    
+    /**
+     * Get sections for Celebrity Bruno theme home page.
+     */
+    protected function getCelebrityBrunoHomeSections(): array
+    {
+        return [
+            [
+                'id' => 'tour_store',
+                'name' => 'Tour & Store Section',
+                'description' => 'First section with two columns for Tour and Store',
+                'fields' => [
+                    // Tour Column
+                    [
+                        'key' => 'tour_image',
+                        'label' => 'Tour Image',
+                        'type' => 'image',
+                        'default' => null,
+                        'description' => 'Image for the Tour column (left)',
+                    ],
+                    [
+                        'key' => 'tour_title',
+                        'label' => 'Tour Title',
+                        'type' => 'text',
+                        'default' => 'TOUR',
+                    ],
+                    [
+                        'key' => 'tour_btn_text',
+                        'label' => 'Tour Button Text',
+                        'type' => 'text',
+                        'default' => 'TICKETS',
+                    ],
+                    [
+                        'key' => 'tour_btn_url',
+                        'label' => 'Tour Button URL',
+                        'type' => 'text',
+                        'default' => '#tickets',
+                    ],
+                    // Store Column
+                    [
+                        'key' => 'store_image',
+                        'label' => 'Store Image',
+                        'type' => 'image',
+                        'default' => null,
+                        'description' => 'Image for the Store column (right)',
+                    ],
+                    [
+                        'key' => 'store_title',
+                        'label' => 'Store Title',
+                        'type' => 'text',
+                        'default' => 'STORE',
+                    ],
+                    [
+                        'key' => 'store_btn_text',
+                        'label' => 'Store Button Text',
+                        'type' => 'text',
+                        'default' => 'PRE-ORDER EXCLUSIVE VINYL',
+                    ],
+                    [
+                        'key' => 'store_btn_url',
+                        'label' => 'Store Button URL',
+                        'type' => 'text',
+                        'default' => '#preorder',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'collection',
+                'name' => 'Collection Section',
+                'description' => 'Second full-screen section with background image',
+                'fields' => [
+                    [
+                        'key' => 'collection_bg_image',
+                        'label' => 'Background Image',
+                        'type' => 'media',
+                        'default' => null,
+                        'description' => 'Full screen background image',
+                    ],
+                    [
+                        'key' => 'collection_left_title',
+                        'label' => 'Left Title',
+                        'type' => 'text',
+                        'default' => 'TOUR (UPDATED)',
+                    ],
+                    [
+                        'key' => 'collection_left_btn_text',
+                        'label' => 'Left Button Text',
+                        'type' => 'text',
+                        'default' => 'GET TICKETS NOW',
+                    ],
+                    [
+                        'key' => 'collection_left_btn_url',
+                        'label' => 'Left Button URL',
+                        'type' => 'text',
+                        'default' => '#tickets-new',
+                    ],
+                    [
+                        'key' => 'collection_right_title',
+                        'label' => 'Right Title',
+                        'type' => 'text',
+                        'default' => 'STORE (UPDATED)',
+                    ],
+                    [
+                        'key' => 'collection_right_btn_text',
+                        'label' => 'Right Button Text',
+                        'type' => 'text',
+                        'default' => 'SHOP NOW',
+                    ],
+                    [
+                        'key' => 'collection_right_btn_url',
+                        'label' => 'Right Button URL',
+                        'type' => 'text',
+                        'default' => '#preorder-new',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'new_era',
+                'name' => 'New Era Section',
+                'description' => 'Third full-screen section with background image',
+                'fields' => [
+                    [
+                        'key' => 'new_era_bg_image',
+                        'label' => 'Background Image',
+                        'type' => 'media',
+                        'default' => null,
+                        'description' => 'Full screen background image',
+                    ],
+                    [
+                        'key' => 'new_era_title',
+                        'label' => 'Main Title',
+                        'type' => 'text',
+                        'default' => 'A NEW ERA',
+                    ],
+                    [
+                        'key' => 'new_era_btn_text',
+                        'label' => 'Button Text',
+                        'type' => 'text',
+                        'default' => 'LISTEN NOW',
+                    ],
+                    [
+                        'key' => 'new_era_btn_url',
+                        'label' => 'Button URL',
+                        'type' => 'text',
+                        'default' => '#listen',
+                    ],
+                ],
+            ],
+        ];
+    }
+    
     /**
      * Get sections for Chime theme home page.
      */

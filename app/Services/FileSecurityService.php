@@ -99,13 +99,13 @@ class FileSecurityService
             }
         }
 
-        // Check file size (max 10MB for general files, 5MB for images, 50MB for videos)
+        // Check file size (max 20MB for general files, 10MB for images, 100MB for videos)
         if ($type === 'image') {
-            $maxSize = 5120; // 5MB
-        } elseif ($type === 'video' || ($type === 'media' && in_array($mimeType, $this->allowedVideoMimes))) {
-            $maxSize = 51200; // 50MB
-        } else {
             $maxSize = 10240; // 10MB
+        } elseif ($type === 'video' || ($type === 'media' && in_array($mimeType, $this->allowedVideoMimes))) {
+            $maxSize = 102400; // 100MB
+        } else {
+            $maxSize = 20480; // 20MB
         }
         if ($file->getSize() > $maxSize * 1024) {
             return [

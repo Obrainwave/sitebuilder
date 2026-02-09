@@ -145,6 +145,8 @@ class PageContentController extends Controller
                                 $sectionData[$key] = $optimizedPath;
                                 $imageOptimizer->createThumbnail($optimizedPath, 'public', 300, 300);
                             }
+                        } else {
+                            return back()->withErrors(["sections.{$key}" => $scanResult['message']])->withInput();
                         }
                     } else {
                         // Keep existing value or use default
@@ -189,6 +191,8 @@ class PageContentController extends Controller
                                     $imageOptimizer->createThumbnail($optimizedPath, 'public', 300, 300);
                                 }
                             }
+                        } else {
+                            return back()->withErrors(["sections.{$key}" => $scanResult['message']])->withInput();
                         }
                     } else {
                         // Keep existing value or use default

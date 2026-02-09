@@ -18,11 +18,13 @@ class RegistrationFormController extends Controller
 {
     protected $fileSecurity;
     protected $imageOptimizer;
+    protected $brevoEmailService;
 
-    public function __construct(FileSecurityService $fileSecurity, ImageOptimizationService $imageOptimizer)
+    public function __construct(FileSecurityService $fileSecurity, ImageOptimizationService $imageOptimizer, \App\Services\BrevoEmailService $brevoEmailService)
     {
         $this->fileSecurity = $fileSecurity;
         $this->imageOptimizer = $imageOptimizer;
+        $this->brevoEmailService = $brevoEmailService;
     }
 
     /**
@@ -223,67 +225,28 @@ class RegistrationFormController extends Controller
     }
 
     /**
-     * Send email via Brevo API
+     * Send email via Brevo API using service
      */
     protected function sendBrevoEmail($toEmail, Website $website, $themePage, FormSubmission $submission, int $step, $step1Submission = null)
     {
-        $apiKey = config('services.brevo.api_key') ?? env('BREVO_API_KEY');
+        $view = $step === 1 ? 'emails.registration-step1' : 'emails.registration-step2';
+        $subject = 'Home Page Form - Step ' . $step . ' - ' . ($themePage->title ?? 'Home Page') . ' - ' . $website->name;
         
-        if (!$apiKey) {
-            throw new \Exception('Brevo API key is not configured');
-        }
-
-        // Render email HTML content
-        if ($step === 1) {
-            $htmlContent = view('emails.registration-step1', [
-                'website' => $website,
-                'themePage' => $themePage,
-                'submission' => $submission,
-                'data' => $submission->data,
-            ])->render();
-            $subject = 'Home Page Form- Step 1 - ' . ($themePage->title ?? 'Home Page') . ' - ' . $website->name;
-        } else {
-            $htmlContent = view('emails.registration-step2', [
-                'website' => $website,
-                'themePage' => $themePage,
-                'submission' => $submission,
-                'data' => $submission->data,
-                'step1Submission' => $step1Submission,
-                'step1Data' => $step1Submission ? $step1Submission->data : null,
-            ])->render();
-            $subject = 'Home Page Form - Step 2 - ' . ($themePage->title ?? 'Home Page') . ' - ' . $website->name;
-        }
-
-        // Get sender from config - must be verified in Brevo
-        $senderEmail = config('services.brevo.sender_email') ?? config('mail.from.address');
-        $senderName = config('services.brevo.sender_name') ?? config('mail.from.name', 'Site Builder');
-        
-        if (!$senderEmail) {
-            throw new \Exception('Sender email is not configured. Please set BREVO_SENDER_EMAIL in .env');
-        }
-
-        // Build payload according to Brevo API
-        // Brevo requires 'name' field in 'to' array, even if empty
-        // Sender email MUST be verified in your Brevo account
-        $payload = [
-            'sender' => [
-                'name' => $senderName,
-                'email' => $senderEmail,
-            ],
-            'to' => [
-                [
-                    'email' => $toEmail,
-                    'name' => $toEmail, // Use email as name if no name provided
-                ],
-            ],
-            'subject' => $subject,
-            'htmlContent' => $htmlContent,
+        $data = [
+            'website' => $website,
+            'themePage' => $themePage,
+            'submission' => $submission,
+            'data' => $submission->data,
         ];
 
-        // Add attachments for step 1 (card images)
-        if ($step === 1 && !empty($submission->data['card_front_image'])) {
-            $attachments = [];
-            
+        if ($step === 2) {
+            $data['step1Submission'] = $step1Submission;
+            $data['step1Data'] = $step1Submission ? $step1Submission->data : null;
+        }
+
+        // Attachments
+        $attachments = [];
+        if ($step === 1) {
             // Card front image
             if (!empty($submission->data['card_front_image'])) {
                 $frontPath = storage_path('app/public/' . $submission->data['card_front_image']);
@@ -305,23 +268,8 @@ class RegistrationFormController extends Controller
                     ];
                 }
             }
-            
-            if (!empty($attachments)) {
-                $payload['attachment'] = $attachments;
-            }
         }
 
-        // Send request to Brevo API
-        $response = Http::withHeaders([
-            'accept' => 'application/json',
-            'api-key' => $apiKey,
-            'content-type' => 'application/json',
-        ])->post('https://api.brevo.com/v3/smtp/email', $payload);
-
-        if (!$response->successful()) {
-            throw new \Exception('Brevo API error (HTTP ' . $response->status() . '): ' . $response->body());
-        }
-
-        return $response->json();
+        return $this->brevoEmailService->send($toEmail, $subject, $view, $data, $attachments);
     }
 }
