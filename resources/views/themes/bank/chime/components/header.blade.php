@@ -50,13 +50,13 @@
             @endif
 
             <!-- Right: Buttons -->
-            <div class="flex items-center space-x-3">
+            {{-- <div class="flex items-center space-x-3">
                 <a href="/"
                     class="px-6 py-2 rounded-lg font-semibold text-white hover:opacity-90 transition-opacity"
                     style="background-color: {{ $primaryColor }};">
                     {{ $getStartedButtonText }}
                 </a>
-            </div>
+            </div> --}}
         </div>
     </div>
 </header>

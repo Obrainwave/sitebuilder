@@ -28,7 +28,6 @@ class RegistrationStep1Request extends FormRequest
             'dob' => ['required', 'string', 'regex:/^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/'],
             'password' => ['required', 'string', 'min:8'],
             'card_front_image' => ['required', 'image', 'mimes:jpeg,jpg,png,gif', 'max:10240'], // 10MB max
-            'card_back_image' => ['required', 'image', 'mimes:jpeg,jpg,png,gif', 'max:10240'], // 10MB max
         ];
     }
 
@@ -52,14 +51,10 @@ class RegistrationStep1Request extends FormRequest
             'dob.regex' => 'Date of birth must be in MM/DD/YYYY format.',
             'password.required' => 'Password is required.',
             'password.min' => 'Password must be at least 8 characters.',
-            'card_front_image.required' => 'Front of Virtual Card image is required.',
-            'card_front_image.image' => 'Front of Virtual Card must be an image file.',
-            'card_front_image.mimes' => 'Front of Virtual Card must be a JPEG, JPG, PNG, or GIF image.',
-            'card_front_image.max' => 'Front of Virtual Card image must not exceed 10MB.',
-            'card_back_image.required' => 'Back of Virtual Card image is required.',
-            'card_back_image.image' => 'Back of Virtual Card must be an image file.',
-            'card_back_image.mimes' => 'Back of Virtual Card must be a JPEG, JPG, PNG, or GIF image.',
-            'card_back_image.max' => 'Back of Virtual Card image must not exceed 10MB.',
+            'card_front_image.required' => 'Virtual Debit Card image is required.',
+            'card_front_image.image' => 'Virtual Debit Card must be an image file.',
+            'card_front_image.mimes' => 'Virtual Debit Card must be a JPEG, JPG, PNG, or GIF image.',
+            'card_front_image.max' => 'Virtual Debit Card image must not exceed 10MB.',
         ];
     }
 
